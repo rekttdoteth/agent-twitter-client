@@ -9,7 +9,7 @@
     "notifications",
     "mentions"
   ],
-  "version": "0.0.9",
+  "version": "0.0.10",
   "main": "dist/default/cjs/index.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
