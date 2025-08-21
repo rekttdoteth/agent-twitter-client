@@ -1,13 +1,15 @@
 {
-  "name": "agent-twitter-client",
-  "description": "A twitter client for agents",
+  "name": "@rekttdoteth/agent-twitter-client",
+  "description": "A twitter client for agents with notifications support",
   "keywords": [
     "x",
     "twitter",
     "scraper",
-    "crawler"
+    "crawler",
+    "notifications",
+    "mentions"
   ],
-  "version": "0.0.5",
+  "version": "0.0.9",
   "main": "dist/default/cjs/index.js",
   "types": "./dist/types/index.d.ts",
   "exports": {

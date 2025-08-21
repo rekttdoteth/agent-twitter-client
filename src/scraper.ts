@@ -11,6 +11,12 @@ import {
   searchTweets,
 } from './search';
 import {
+  fetchNotifications,
+  fetchMentions,
+  fetchMentionsGenerator,
+  NotificationEntry,
+} from './notifications';
+import {
   fetchProfileFollowing,
   fetchProfileFollowers,
   getFollowing,
@@ -269,21 +275,8 @@ export class Scraper {
    * @returns 
    */
 
-  async sendTweet(text: string) {
-    try {
-      const response = await createCreateTweetRequest(text, this.auth);
-      console.log('**** response');
-      console.log(JSON.stringify(response));
-      if (response.ok) {
-        console.log('Draft tweet created successfully:');
-        return true;
-      } else {
-        console.error('Failed to create draft tweet');
-      }
-    } catch (error) {
-      console.error('Error in sending draft tweet:', error);
-    }
-    return false;
+  async sendTweet(text: string, replyToId?: string) {
+    return await createCreateTweetRequest(text, this.auth, replyToId);
   }
 
   /**
@@ -481,6 +474,54 @@ export class Scraper {
       'Warning: Scraper#withCookie is deprecated and will be removed in a later version. Use Scraper#login or Scraper#setCookies instead.',
     );
     return this;
+  }
+
+  /**
+   * Fetches notifications for the authenticated user.
+   * @param count The number of notifications to fetch (default: 20, max: 40)
+   * @param cursor Optional cursor for pagination
+   * @param timelineType The type of notifications to fetch (default: 'All')
+   * @returns A promise that resolves to notification entries
+   */
+  public async getNotifications(
+    count: number = 20,
+    cursor?: string,
+    timelineType: string = 'All'
+  ): Promise<NotificationEntry[]> {
+    if (!this.auth.isLoggedIn()) {
+      throw new Error('Must be logged in to fetch notifications');
+    }
+    return await fetchNotifications(count, cursor, this.auth, timelineType);
+  }
+
+  /**
+   * Fetches mentions (tweets where the user is mentioned) from notifications.
+   * @param count The number of mentions to fetch (default: 20, max: 40)
+   * @param cursor Optional cursor for pagination
+   * @returns A promise that resolves to an array of tweets
+   */
+  public async getMentions(
+    count: number = 20,
+    cursor?: string
+  ): Promise<Tweet[]> {
+    if (!this.auth.isLoggedIn()) {
+      throw new Error('Must be logged in to fetch mentions');
+    }
+    return await fetchMentions(count, cursor, this.auth);
+  }
+
+  /**
+   * Fetches mentions as an async generator for streaming.
+   * @param maxTweets The maximum number of tweets to fetch
+   * @returns An async generator that yields tweets
+   */
+  public getMentionsIterator(
+    maxTweets: number = 100
+  ): AsyncGenerator<Tweet> {
+    if (!this.auth.isLoggedIn()) {
+      throw new Error('Must be logged in to fetch mentions');
+    }
+    return fetchMentionsGenerator(maxTweets, this.auth);
   }
 
   /**
