@@ -73,6 +73,9 @@ export interface UserRaw {
         rest_id?: string;
         is_blue_verified?: boolean;
         legacy: LegacyUserRaw;
+        avatar?: {
+          image_url?: string;
+        };
       };
     };
   };
@@ -86,9 +89,10 @@ function getAvatarOriginalSizeUrl(avatarUrl: string | undefined) {
 export function parseProfile(
   user: LegacyUserRaw,
   isBlueVerified?: boolean,
+  avatarUrl?: string,
 ): Profile {
   const profile: Profile = {
-    avatar: getAvatarOriginalSizeUrl(user.profile_image_url_https),
+    avatar: getAvatarOriginalSizeUrl(avatarUrl || user.profile_image_url_https),
     banner: user.profile_banner_url,
     biography: user.description,
     followersCount: user.followers_count,
@@ -197,7 +201,11 @@ export async function getProfile(
 
   return {
     success: true,
-    value: parseProfile(user.legacy, user.is_blue_verified),
+    value: parseProfile(
+      user.legacy, 
+      user.is_blue_verified,
+      user.avatar?.image_url
+    ),
   };
 }
 
