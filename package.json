@@ -10,6 +10,14 @@
     "mentions"
   ],
   "version": "0.0.11",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rekttdoteth/agent-twitter-client.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rekttdoteth/agent-twitter-client/issues"
+  },
+  "homepage": "https://github.com/rekttdoteth/agent-twitter-client#readme",
   "main": "dist/default/cjs/index.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
