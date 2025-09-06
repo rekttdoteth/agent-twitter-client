@@ -39,6 +39,7 @@ import {
   getTweetsAndReplies,
   createCreateTweetRequest,
 } from './tweets';
+import { getReplies, getRepliesIterator } from './replies';
 
 const twUrl = 'https://twitter.com';
 
@@ -522,6 +523,40 @@ export class Scraper {
       throw new Error('Must be logged in to fetch mentions');
     }
     return fetchMentionsGenerator(maxTweets, this.auth);
+  }
+
+  /**
+   * Fetches replies to a specific user.
+   * @param username The username to get replies for (without @)
+   * @param maxReplies Maximum number of replies to fetch (default: 40, max: 40)
+   * @param cursor Optional cursor for pagination
+   * @returns A promise that resolves to the replies response
+   */
+  public async getReplies(
+    username: string,
+    maxReplies: number = 40,
+    cursor?: string
+  ): Promise<QueryTweetsResponse> {
+    if (!this.auth.isLoggedIn()) {
+      throw new Error('Must be logged in to fetch replies');
+    }
+    return await getReplies(username, maxReplies, this.auth, cursor);
+  }
+
+  /**
+   * Fetches replies to a specific user as an async generator.
+   * @param username The username to get replies for (without @)
+   * @param maxReplies Maximum number of replies to fetch
+   * @returns An async generator that yields tweet replies
+   */
+  public getRepliesIterator(
+    username: string,
+    maxReplies: number = 100
+  ): AsyncGenerator<Tweet> {
+    if (!this.auth.isLoggedIn()) {
+      throw new Error('Must be logged in to fetch replies');
+    }
+    return getRepliesIterator(username, maxReplies, this.auth);
   }
 
   /**
